@@ -1,7 +1,7 @@
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 
 class User(BaseModel):
@@ -10,18 +10,20 @@ class User(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     id: UUID | None = None  # Assigned by the database; ignored on input.
-    name: str = Field(min_length=1, max_length=64)
+    name: str = Field(min_length=1, max_length=64, pattern=r"\S")
     role: Literal["user", "admin"] = "user"
-    disabled: bool = False
+    disabled: bool = Field(default=False, strict=True)
     email: str | None = None
-    email_verified: bool = False
+    email_verified: bool = Field(default=False, strict=True)
     picture: str | None = None
 
 
 class UserCreate(User):
     """Registration payload containing the plain-text password."""
 
-    password: str = Field(min_length=8, max_length=128)
+    password: Annotated[
+        str, StringConstraints(strip_whitespace=False, min_length=8, max_length=128)
+    ]
 
 
 class UserInDB(User):
@@ -35,6 +37,6 @@ class GoogleUserInfo(BaseModel):
 
     sub: str = Field(min_length=1, max_length=255)
     email: str | None = None
-    email_verified: bool = False
+    email_verified: bool = Field(default=False, strict=True)
     name: str | None = None
     picture: str | None = None

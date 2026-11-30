@@ -1,10 +1,10 @@
 """Database engine and session lifecycle."""
 
+import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from config import CRYPTID_SQLITE_DB
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
@@ -24,7 +24,7 @@ def get_db_path() -> str:
     db_dir = Path(__file__).resolve().parents[1] / "db"
     db_dir.mkdir(exist_ok=True)
     db_path = str(db_dir / "cryptid.db")
-    return CRYPTID_SQLITE_DB or db_path
+    return os.getenv("CRYPTID_SQLITE_DB") or db_path
 
 
 _engine: Engine | None = None

@@ -3,12 +3,22 @@ from data.error import Duplicate, Missing
 from fastapi import APIRouter, Depends, HTTPException
 from model.creature import Creature
 
-from web.auth import SessionDep, get_current_active_user, require_role
+from web.auth import (
+    AUTH_ERRORS,
+    BAD_BODY,
+    SessionDep,
+    get_current_active_user,
+    require_role,
+)
 
 logged_in = [Depends(get_current_active_user)]
 admin_only = [Depends(require_role('admin'))]
 
-router = APIRouter(prefix="/creature", tags=["creatures"])
+router = APIRouter(
+    prefix="/creature",
+    tags=["creatures"],
+    responses={**AUTH_ERRORS, **BAD_BODY},
+)
 
 
 @router.get("", include_in_schema=False)

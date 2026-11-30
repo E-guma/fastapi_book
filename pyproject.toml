@@ -19,8 +19,11 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.170.17",
+    "locust>=2.47.0",
     "pytest>=9.1.1",
     "ruff>=0.17.4",
+    "schemathesis>=4.34.3",
 ]
 
 [tool.pytest.ini_options]

@@ -7,18 +7,18 @@ from pydantic import ValidationError
 from service import auth as auth_service
 from service.google import REDIRECT_URI, oauth, resolve_google_user
 
-from web.auth import SessionDep, Token, unauthorized
+from web.auth import AUTH_ERRORS, SessionDep, Token, unauthorized
 
-router = APIRouter(prefix='/auth/google', tags=['auth'])
+router = APIRouter(prefix='/auth/google', tags=['auth'], responses={**AUTH_ERRORS})
 
 
-@router.get('/login')
+@router.get('/login', responses={302: {"description": "Redirect to Google"}})
 async def google_login(request: Request):
     """Redirect the browser to Google to start the OIDC flow."""
     return await oauth.google.authorize_redirect(request, REDIRECT_URI, prompt='select_account')
 
 
-@router.get('/callback')
+@router.get('/callback', responses={409: {"description": "User already exists"}})
 async def google_callback(request: Request, session: SessionDep) -> Token:
     """Validate Google's response, resolve the user, issue our JWT."""
     try:

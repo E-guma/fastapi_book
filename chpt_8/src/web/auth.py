@@ -7,6 +7,13 @@ from model.user import User
 from pydantic import BaseModel
 from service import auth as service
 
+AUTH_ERRORS = {
+    401: {"description": "Not authenticated"},
+    403: {"description": "Not enough permissions"},
+}
+
+BAD_BODY = {400: {"description": "Malformed request body"}}
+
 SessionDep = Annotated[Session, Depends(get_db)]
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='auth/token')
@@ -63,7 +70,7 @@ def require_role(*roles: str):
     return checker
 
 
-@router.post('/token')
+@router.post('/token', responses={401: AUTH_ERRORS[401]})
 def login(
     form: Annotated[OAuth2PasswordRequestForm, Depends()], session: SessionDep
 ) -> Token:
@@ -73,6 +80,6 @@ def login(
     return Token(access_token=service.create_access_token(user.id))
 
 
-@router.get('/me')
+@router.get('/me', responses={403: AUTH_ERRORS[403]})
 def me(user: CurrentUser) -> User:
     return user
