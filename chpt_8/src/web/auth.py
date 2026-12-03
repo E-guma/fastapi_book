@@ -14,7 +14,7 @@ AUTH_ERRORS = {
 
 BAD_BODY = {400: {"description": "Malformed request body"}}
 
-SessionDep = Annotated[Session, Depends(get_db)]
+SessionDep = Annotated[Session, Depends(get_db, scope='function')]
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='auth/token')
 
@@ -72,9 +72,8 @@ def require_role(*roles: str):
 
 @router.post('/token', responses={401: AUTH_ERRORS[401]})
 def login(
-    form: Annotated[OAuth2PasswordRequestForm, Depends()], session: SessionDep
-) -> Token:
-    user = service.auth_user(session, form.username, form.password)
+    form: Annotated[OAuth2PasswordRequestForm, Depends()]) -> Token:
+    user = service.auth_user(form.username, form.password)
     if user is None:
         raise unauthorized('Incorrect username or password')
     return Token(access_token=service.create_access_token(user.id))

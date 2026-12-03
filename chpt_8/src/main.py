@@ -32,7 +32,7 @@ app.add_middleware(
 )
 
 @app.get("/health", tags=["health"], summary="Health check")
-def health() -> dict[str, str]:
+async def health() -> dict[str, str]:
     """Return service health status."""
     return {"status": "ok"}
 

@@ -17,3 +17,5 @@ wheels/
 
 # Local databases
 *.db
+*.db-shm
+*.db-wal

@@ -4,6 +4,7 @@ from uuid import UUID
 import jwt
 from config import JWT_SECRET
 from data import user as data
+from data.db import get_db_cm
 from data.error import Missing
 from jwt.exceptions import InvalidTokenError
 from model.user import UserInDB
@@ -39,9 +40,10 @@ def lookup_user(session: Session, user_id: UUID) -> UserInDB | None:
         return None
 
 
-def auth_user(session: Session, name: str, plain: str) -> UserInDB | None:
+def auth_user(name: str, plain: str) -> UserInDB | None:
     # Authenticate a username and password; return None on any failure.
-    user = data.get_by_username(session, name)
+    with get_db_cm() as session:
+        user = data.get_by_username(session, name)
     if user is None:
         verify_password(plain, DUMMY_HASH)  # Equal work for unknown users.
         return None

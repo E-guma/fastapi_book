@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session
 
 from data.models import Base
@@ -30,6 +30,11 @@ def get_db_path() -> str:
 _engine: Engine | None = None
 _db_path: str | None = None
 
+def _sqlite_pragmas(dbapi_conn, _record):
+    cur = dbapi_conn.cursor()
+    cur.execute("PRAGMA journal_mode=WAL")
+    cur.execute("PRAGMA synchronous=NORMAL")
+    cur.close()
 
 def get_engine() -> Engine:
     """Return the SQLAlchemy engine, recreating it if the DB path changed."""
@@ -37,8 +42,13 @@ def get_engine() -> Engine:
     path = get_db_path()
     if _engine is None or _db_path != path:
         _engine = create_engine(
-            f"sqlite:///{path}", connect_args={"check_same_thread": False}
+            f"sqlite:///{path}",
+            connect_args={"check_same_thread": False},
+            pool_size=20,
+            max_overflow=30,
+            pool_timeout=5
         )
+        event.listen(_engine, "connect", _sqlite_pragmas)
         _db_path = path
     return _engine
 
